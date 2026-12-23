@@ -142,6 +142,23 @@ p { margin: 0 0 12px; }
     margin-top: 8px;
 }
 
+/* Product preview */
+.preview { margin: 0 0 30px; }
+
+.preview img {
+    width: 100%;
+    height: auto;
+    display: block;
+    border: 1px solid var(--hairline);
+    border-radius: 12px;
+}
+
+.preview figcaption {
+    font-size: 12px;
+    color: var(--ink-2);
+    margin-top: 8px;
+}
+
 /* Catalogue cards */
 .grid {
     display: grid;
