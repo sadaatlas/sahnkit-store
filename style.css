@@ -142,6 +142,13 @@ p { margin: 0 0 12px; }
     margin-top: 8px;
 }
 
+/* Phone number: keep digits left-to-right inside Arabic text */
+.num {
+    direction: ltr;
+    unicode-bidi: isolate;
+    white-space: nowrap;
+}
+
 /* Product preview */
 .preview { margin: 0 0 30px; }
 
