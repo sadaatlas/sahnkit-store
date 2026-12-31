@@ -1,0 +1,284 @@
+/* ==========================================================================
+   motion.css — طبقة حركة خفيفة لمتجر صحن كيت
+   مستوحاة من: Motion (توقيت وspring)، Bezier Easing (منحنيات)، Magic UI
+   (ShimmerButton)، NumberFlow (عدّاد الأرقام)، Liquid Glass (الترويسة)،
+   React Bits (SpotlightCard وBlurText)، Animate UI (الأكورديون).
+   بلا اعتماديات، بلا بناء، بلا تغيير في الألوان أو الخطوط.
+   ========================================================================== */
+
+:root {
+    --m-ease-out: cubic-bezier(.22, .61, .36, 1);
+    --m-ease-emph: cubic-bezier(.2, .9, .25, 1);
+    --m-ease-in-out: cubic-bezier(.65, .05, .36, 1);
+    --m-ease-spring: cubic-bezier(.34, 1.3, .64, 1);
+    --m-fast: 180ms;
+    --m-mid: 280ms;
+    --m-slow: 520ms;
+    --m-rise: 10px;
+}
+
+/* ---------- 1) الترويسة الزجاجية (Liquid Glass) ---------- */
+.top {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    transition: background-color var(--m-mid) var(--m-ease-out),
+                box-shadow var(--m-mid) var(--m-ease-out),
+                border-color var(--m-mid) var(--m-ease-out);
+}
+
+/* بلا دعم للزجاج: خلفية شبه معتمة نظيفة */
+.top.is-stuck {
+    background: rgba(255, 255, 255, .94);
+    border-bottom-color: rgba(37, 31, 33, .07);
+    box-shadow: 0 12px 28px -24px rgba(37, 31, 33, .55);
+}
+
+/* الزجاج لا يُستعمل إلا حيث يعمل التمويه فعلا */
+@supports ((backdrop-filter: blur(2px)) or (-webkit-backdrop-filter: blur(2px))) {
+    .top.is-stuck {
+        background: rgba(255, 255, 255, .78);
+        -webkit-backdrop-filter: blur(14px) saturate(1.5);
+        backdrop-filter: blur(14px) saturate(1.5);
+    }
+}
+
+/* خط ضوء رقيق على الحافة السفلى، بلون الشعار */
+.top.is-stuck::after {
+    content: "";
+    position: absolute;
+    inset-inline: 0;
+    bottom: -1px;
+    height: 1px;
+    background: linear-gradient(90deg,
+        transparent 0%,
+        rgba(95, 157, 141, 0) 18%,
+        rgba(95, 157, 141, .45) 50%,
+        rgba(95, 157, 141, 0) 82%,
+        transparent 100%);
+    pointer-events: none;
+}
+
+/* ---------- 2) الظهور عند التمرير (Motion + React Bits) ---------- */
+[data-reveal].m-out {
+    opacity: 0;
+    transform: translate3d(0, var(--m-rise), 0);
+}
+
+[data-reveal].m-in {
+    opacity: 1;
+    transform: none;
+    transition: opacity var(--m-slow) var(--m-ease-out),
+                transform var(--m-slow) var(--m-ease-emph);
+}
+
+/* كلمات العنوان: تلاشٍ ضبابي، كلمة كلمة (لا حرفا حرفا، حفاظا على وصل العربية) */
+.m-word {
+    display: inline-block;
+    opacity: 0;
+    transform: translate3d(0, 6px, 0);
+    filter: blur(4px);
+}
+
+.m-word.m-in {
+    opacity: 1;
+    transform: none;
+    filter: blur(0);
+    transition: opacity 460ms var(--m-ease-out),
+                transform 620ms var(--m-ease-emph),
+                filter 460ms var(--m-ease-out);
+}
+
+/* ---------- 3) البطاقات: ارتفاع خفيف وبقعة ضوء تتبع المؤشر ---------- */
+@media (hover: hover) and (pointer: fine) {
+    .card {
+        position: relative;
+        overflow: hidden;
+        transition: transform var(--m-mid) var(--m-ease-out),
+                    border-color var(--m-mid) var(--m-ease-out),
+                    box-shadow var(--m-mid) var(--m-ease-out);
+    }
+
+    .card::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        border-radius: inherit;
+        background: radial-gradient(240px circle at var(--mx, 50%) var(--my, 0%),
+                    rgba(95, 157, 141, .14),
+                    rgba(95, 157, 141, 0) 68%);
+        opacity: 0;
+        transition: opacity var(--m-mid) var(--m-ease-out);
+    }
+
+    .card:hover {
+        transform: translate3d(0, -3px, 0);
+        box-shadow: 0 18px 34px -28px rgba(37, 31, 33, .6);
+    }
+
+    .card:hover::after { opacity: 1; }
+
+    .card:active { transform: translate3d(0, -1px, 0); }
+}
+
+/* ---------- 4) الأزرار: لمعة تمر مرة واحدة (Magic UI ShimmerButton) ---------- */
+.btn {
+    position: relative;
+    overflow: hidden;
+    isolation: isolate;
+    transition: transform var(--m-fast) var(--m-ease-out),
+                background-color var(--m-fast) var(--m-ease-out),
+                color var(--m-fast) var(--m-ease-out);
+}
+
+.btn:active { transform: scale(.985); }
+
+.btn:focus-visible {
+    outline: 2px solid var(--teal);
+    outline-offset: 3px;
+}
+
+.btn::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background: linear-gradient(100deg,
+        transparent 30%,
+        rgba(255, 255, 255, .55) 50%,
+        transparent 70%);
+    transform: translate3d(120%, 0, 0);
+}
+
+.btn.m-sheen::before,
+.btn:hover::before {
+    animation: m-sheen 900ms var(--m-ease-in-out) forwards;
+}
+
+@keyframes m-sheen {
+    from { transform: translate3d(120%, 0, 0); }
+    to   { transform: translate3d(-120%, 0, 0); }
+}
+
+/* ---------- 5) عدّاد الأرقام (NumberFlow) ---------- */
+.odo {
+    display: inline-flex;
+    direction: ltr;
+    unicode-bidi: isolate;
+    vertical-align: baseline;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+}
+
+.odo-d {
+    display: inline-block;
+    width: var(--dw, 1ch);
+    height: 1em;
+    overflow: hidden;
+    text-align: center;
+}
+
+.odo-strip {
+    display: block;
+    transform: translate3d(0, 0, 0);
+    transition: transform 760ms var(--m-ease-emph);
+}
+
+.odo-strip > span {
+    display: block;
+    height: 1em;
+    line-height: 1;
+}
+
+.odo-s { display: inline-block; }
+
+.sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border: 0;
+}
+
+/* ---------- 6) الأكورديون (Animate UI Accordion) ---------- */
+.faq {
+    border-bottom: 1px solid var(--hairline);
+}
+
+.faq summary {
+    list-style: none;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    min-height: 48px;
+    padding: 12px 0;
+    font-size: 16px;
+    font-weight: 600;
+}
+
+.faq summary::-webkit-details-marker { display: none; }
+
+.faq summary:focus-visible {
+    outline: 2px solid var(--ink);
+    outline-offset: 3px;
+    border-radius: 6px;
+}
+
+.faq .chev {
+    flex: none;
+    width: 18px;
+    height: 18px;
+    color: var(--ink-2);
+    transition: transform var(--m-mid) var(--m-ease-emph);
+}
+
+.faq[open] .chev { transform: rotate(180deg); }
+
+.faq-a {
+    overflow: hidden;
+    height: auto;
+    transition: height var(--m-mid) var(--m-ease-out);
+}
+
+.faq-a p {
+    margin: 0 0 14px;
+}
+
+.faq summary:hover { color: var(--teal); }
+
+/* ---------- 7) احترام تقليل الحركة ---------- */
+@media (prefers-reduced-motion: reduce) {
+    [data-reveal].m-out,
+    .m-word {
+        opacity: 1 !important;
+        transform: none !important;
+        filter: none !important;
+    }
+
+    [data-reveal].m-in,
+    .m-word.m-in,
+    .card,
+    .btn,
+    .faq .chev,
+    .faq-a,
+    .top {
+        transition: none !important;
+        animation: none !important;
+    }
+
+    .btn::before { display: none; }
+    .card:hover { transform: none; }
+    .odo-strip { transition: none !important; }
+}
+
+/* حاوية الأسئلة */
+.faqs { border-top: 1px solid var(--hairline); }
